@@ -1,0 +1,16 @@
+model,outer_fold,settings
+Ridge regression,1,{'alpha': 100.0}
+Ridge regression,2,{'alpha': 100.0}
+Ridge regression,3,{'alpha': 100.0}
+Ridge regression,4,{'alpha': 100.0}
+Ridge regression,5,{'alpha': 100.0}
+Random forest,1,"{'max_depth': 8, 'min_samples_leaf': 20}"
+Random forest,2,"{'max_depth': 4, 'min_samples_leaf': 10}"
+Random forest,3,"{'max_depth': None, 'min_samples_leaf': 10}"
+Random forest,4,"{'max_depth': 4, 'min_samples_leaf': 5}"
+Random forest,5,"{'max_depth': 4, 'min_samples_leaf': 10}"
+Gradient boosting,1,"{'learning_rate': 0.1, 'max_depth': 1, 'n_estimators': 200}"
+Gradient boosting,2,"{'learning_rate': 0.1, 'max_depth': 1, 'n_estimators': 200}"
+Gradient boosting,3,"{'learning_rate': 0.05, 'max_depth': 1, 'n_estimators': 400}"
+Gradient boosting,4,"{'learning_rate': 0.1, 'max_depth': 1, 'n_estimators': 400}"
+Gradient boosting,5,"{'learning_rate': 0.1, 'max_depth': 1, 'n_estimators': 400}"
