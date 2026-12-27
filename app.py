@@ -4,6 +4,7 @@ Run: streamlit run app.py
 Needs model.joblib, so run train.py first.
 """
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -135,7 +136,17 @@ if "student" in st.session_state:
     current_average = scenarios.loc[scenarios["option"] == current, "predicted average"].iloc[0]
     best = scenarios.loc[scenarios["predicted average"].idxmax()]
 
-    st.bar_chart(scenarios, x="option", y="predicted average", horizontal=True, color="#806555")
+    scenario_chart = (
+        alt.Chart(scenarios)
+        .mark_bar(color="#806555")
+        .encode(
+            x=alt.X("predicted average:Q", scale=alt.Scale(domain=[0, 100]), title="Predicted average score"),
+            y=alt.Y("option:N", sort=None, title=None),
+            tooltip=["option", alt.Tooltip("predicted average:Q", format=".1f")],
+        )
+        .properties(height=max(60, 45 * len(scenarios)))
+    )
+    st.altair_chart(scenario_chart)
     if best["option"] == current:
         st.write(f"**{current}** already gives the highest predicted average for this student.")
     else:
