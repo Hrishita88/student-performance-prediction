@@ -89,14 +89,46 @@ Drop in test R² when each input is shuffled (30 repeats, error bars in `images/
 
 Lunch type and test preparation carry most of the predictive signal. Lunch type is commonly used as a rough sign of family income, so it likely reflects circumstances rather than something the school can change directly. Test preparation is the one factor that is clearly actionable.
 
-## 5. Limits
+## 4b. Statistical tests for group differences
+`stats_tests.py` asks whether the gaps in average score between groups could be chance. It uses a one-way ANOVA for each factor, a Welch t-test for the two-group factors, and a Bonferroni correction for five tests (so the threshold is 0.01). Results are in `results/group_tests.csv`.
+
+| Factor | F | p-value | Eta squared (share of score variation) |
+|---|---|---|---|
+| Lunch | 91.7 | < 0.001 | 8.4% |
+| Test preparation course | 70.4 | < 0.001 | 6.6% |
+| Parental level of education | 10.8 | < 0.001 | 5.1% |
+| Race/ethnicity | 9.1 | < 0.001 | 3.5% |
+| Gender | 17.4 | < 0.001 | 1.7% |
+
+All five differences are statistically significant even after the correction. Significance only says the gaps are unlikely to be chance. The effect sizes show they are small: each factor alone explains between 2% and 8% of the variation in scores. The factors overlap (for example, lunch and test preparation are not independent of each other), so their shares cannot simply be added together.
+
+## 5. Fairness check
+`fairness.py` measures the best regressor's errors for each group, using only the 200 test students (`results/fairness_by_group.csv`).
+
+| Factor | Group | Students | Mean error (predicted minus actual) | MAE |
+|---|---|---|---|---|
+| Gender | female / male | 99 / 101 | -0.97 / -0.89 | 8.9 / 11.4 |
+| Lunch | standard / free-reduced | 124 / 76 | -0.82 / -1.11 | 10.0 / 10.5 |
+| Test preparation | completed / none | 78 / 122 | +0.36 / -1.76 | 11.3 / 9.5 |
+| Race/ethnicity | largest gap: group D | 56 | -2.46 | 10.0 |
+| Parental education | largest gap: some college | 42 | -4.32 | 8.4 |
+
+What this shows:
+- **Average error is near zero for most groups**, so the model does not systematically over- or under-predict for any large group.
+- **Typical error differs.** For gender, the model is noticeably less accurate for men (MAE 11.4) than for women (8.9), even though the average error is similar.
+- **Small groups are unreliable.** Group A has 16 students and the master's degree group has 3. Their error figures could change completely with other students.
+- **Race and gender are model inputs.** A useful next check is to train without them and see whether accuracy changes. That has not been done yet.
+
+The pass rates in the table use the predicted average against the pass mark, not the classifier. They run higher than the real rates, so the classifier is the better tool for pass predictions.
+
+## 6. Limits
 - **Low explanatory power.** The best model has R² around 0.2. Background information explains only a small part of the variation in scores. Effort, teaching, sleep and many other factors are not in the data.
 - **Association, not cause.** These are patterns across 1,000 students. They do not show that giving a student a test preparation course would raise their score.
 - **Unknown origin.** The Kaggle page does not say how or where the data was collected, and its license is listed as unknown. The results describe this dataset, not any particular school.
 - **Zero scores.** Some students have scores of 0 (for example, math minimum 0). These are kept, and they pull averages down. Removing them would change the numbers.
 - **Pass mark.** The pass mark of 60 is an assumption. The classifier results change if a different mark is used.
 
-## 6. Possible next steps
+## 7. Possible next steps
 - Test the models with a different pass mark and check whether the key indicators stay the same.
 - Try a rank-based or group-level model, since the group effects are the main signal.
 - Collect data with more inputs (study hours, attendance) to see whether R² improves.

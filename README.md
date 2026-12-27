@@ -46,15 +46,40 @@ The exploratory charts are in `images/`: score distributions, average score by g
 
 These background factors explain only about a fifth of the variation in average scores (R² around 0.2), so the predictions are rough estimates. The pass / fail classifier is better than a coin toss but not by much on the test set (ROC AUC 0.67).
 
+## Fairness check
+`fairness.py` measures the model's errors for each group, using only the test students (200 of 1,000). Full table in `results/fairness_by_group.csv`.
+
+- **Average error (bias)** is close to zero for most groups. The largest is for the 3 students with a master's degree (+9.7 points), which is too few to trust.
+- **Typical error (MAE)** is not equal across groups. Men have an MAE of 11.4 and women 8.9, so the model is less accurate for men, even though its average error is similar.
+- **Small groups** such as group A (16 students) and master's degree (3) give unreliable numbers. A larger test set would be needed for firm conclusions.
+
+Because race/ethnicity and gender are model inputs, these differences matter. A next step is to test the model without those inputs and compare.
+
+## Statistical tests
+`stats_tests.py` checks whether the differences in average score between groups are larger than chance would explain. It uses one-way ANOVA for each factor, a Welch t-test for two-group factors, and a Bonferroni correction for the five tests (threshold 0.01). Full table in `results/group_tests.csv`.
+
+| Factor | p-value | Share of score variation explained (eta²) |
+|---|---|---|
+| Lunch | < 0.001 | 8.4% |
+| Test preparation course | < 0.001 | 6.6% |
+| Parental level of education | < 0.001 | 5.1% |
+| Race/ethnicity | < 0.001 | 3.5% |
+| Gender | < 0.001 | 1.7% |
+
+All five differences are statistically significant, but each factor is small on its own: between 2% and 8% of the variation in scores. The factors overlap, so their shares cannot simply be added together.
+
 ## Files
 | File | What it does |
 |---|---|
+| `stats_tests.py` | ANOVA and t-tests for score differences between groups |
+| `fairness.py` | Checks the model's errors for each group of students |
 | `data.py` | Loads the CSV, checks it, makes the average score and pass label |
 | `model.py` | Preprocessing and all the models (regressors, classifier) |
 | `train.py` | Compares the models, finds key indicators, saves the model and results |
 | `eda.py` | Makes the exploratory charts |
 | `predict.py` | Predicts for one student from the command line |
 | `app.py` | Streamlit web app |
+| `MODEL_CARD.md` | What the model is for, how well it works, its limits and fairness |
 | `REPORT.md` | The full report: data, methods, all the numbers and limits |
 | `tests/` | Automated tests (run with `python -m pytest`) |
 | `results/` | Tables saved by `train.py` |

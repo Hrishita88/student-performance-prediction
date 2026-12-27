@@ -6,6 +6,8 @@ ROOT = Path(__file__).resolve().parent.parent
 def test_project_files_exist():
     expected = [
         "README.md",
+        "MODEL_CARD.md",
+        "REPORT.md",
         "LICENSE",
         ".gitignore",
         "requirements.txt",

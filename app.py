@@ -4,9 +4,10 @@ Run: streamlit run app.py
 Needs model.joblib, so run train.py first.
 """
 
+import pandas as pd
 import streamlit as st
 
-from data import OPTIONS, PASS_MARK
+from data import CATEGORICAL, OPTIONS, PASS_MARK
 from predict import load_model, predict_student
 
 # Warm neutral palette
@@ -83,17 +84,19 @@ with st.container(border=True, key="form_card"):
             prep = st.selectbox("Test preparation course", OPTIONS["test preparation course"])
         submitted = st.form_submit_button("Predict score", type="primary")
 
+# Remember the last submitted student, so the what-if panel still works after it changes
 if submitted:
-    result = predict_student(
-        {
-            "gender": gender,
-            "race/ethnicity": race,
-            "parental level of education": parent,
-            "lunch": lunch,
-            "test preparation course": prep,
-        },
-        bundle,
-    )
+    st.session_state["student"] = {
+        "gender": gender,
+        "race/ethnicity": race,
+        "parental level of education": parent,
+        "lunch": lunch,
+        "test preparation course": prep,
+    }
+
+if "student" in st.session_state:
+    student = st.session_state["student"]
+    result = predict_student(student, bundle)
     average = result["predicted_average"]
     chance = result["pass_probability"]
 
@@ -111,6 +114,35 @@ if submitted:
         st.warning(
             "This background is less often linked with passing. "
             "In the data, lunch type and test preparation have the strongest links to score."
+        )
+
+    st.subheader("What if one thing changed?")
+    st.caption("Keeps the other answers the same and changes one factor. This shows associations in the data, not guaranteed effects.")
+    factor = st.selectbox("Factor to change", CATEGORICAL, key="whatif_factor")
+
+    scenarios = pd.DataFrame(
+        [
+            {
+                "option": option,
+                "predicted average": predict_student({**student, factor: option}, bundle)[
+                    "predicted_average"
+                ],
+            }
+            for option in OPTIONS[factor]
+        ]
+    )
+    current = student[factor]
+    current_average = scenarios.loc[scenarios["option"] == current, "predicted average"].iloc[0]
+    best = scenarios.loc[scenarios["predicted average"].idxmax()]
+
+    st.bar_chart(scenarios, x="option", y="predicted average", horizontal=True, color="#806555")
+    if best["option"] == current:
+        st.write(f"**{current}** already gives the highest predicted average for this student.")
+    else:
+        change = best["predicted average"] - current_average
+        st.write(
+            f"Choosing **{best['option']}** instead of **{current}** would change the predicted "
+            f"average by {change:+.1f} points."
         )
 
 with st.expander("How this works"):

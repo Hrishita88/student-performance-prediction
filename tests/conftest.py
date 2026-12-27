@@ -31,6 +31,13 @@ def students():
     return make_students()
 
 
+@pytest.fixture
+def students_csv(tmp_path):
+    path = tmp_path / "StudentsPerformance.csv"
+    make_students().to_csv(path, index=False)
+    return path
+
+
 @pytest.fixture(scope="session")
 def trained_model(tmp_path_factory):
     """Runs the whole training pipeline once on made-up data and returns the saved model path."""
