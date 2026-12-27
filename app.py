@@ -15,11 +15,12 @@ def get_model():
     return load_model()
 
 
-st.set_page_config(page_title="Student Performance Predictor")
-st.title("Student Performance Predictor")
-st.write(
-    "Predicts a student's average score from their background. "
-    "The result is an estimate based on group patterns in the data, not a judgement of one student."
+st.set_page_config(page_title="Student Performance Predictor", page_icon="📚", layout="centered")
+
+st.title("📚 Student Performance Predictor")
+st.caption(
+    "Estimates a student's average exam score and chance of passing "
+    "from their background."
 )
 
 try:
@@ -28,16 +29,22 @@ except FileNotFoundError as error:
     st.error(str(error))
     st.stop()
 
-col1, col2 = st.columns(2)
-with col1:
-    gender = st.selectbox("Gender", OPTIONS["gender"])
-    race = st.selectbox("Race / ethnicity", OPTIONS["race/ethnicity"])
-    parent = st.selectbox("Parental level of education", OPTIONS["parental level of education"])
-with col2:
-    lunch = st.selectbox("Lunch", OPTIONS["lunch"])
-    prep = st.selectbox("Test preparation course", OPTIONS["test preparation course"])
+with st.container(border=True):
+    st.subheader("Student background")
+    with st.form("student_form", border=False):
+        col1, col2 = st.columns(2)
+        with col1:
+            gender = st.selectbox("Gender", OPTIONS["gender"])
+            race = st.selectbox("Race / ethnicity", OPTIONS["race/ethnicity"])
+            parent = st.selectbox(
+                "Parental level of education", OPTIONS["parental level of education"]
+            )
+        with col2:
+            lunch = st.selectbox("Lunch", OPTIONS["lunch"])
+            prep = st.selectbox("Test preparation course", OPTIONS["test preparation course"])
+        submitted = st.form_submit_button("Predict score", type="primary")
 
-if st.button("Predict", type="primary"):
+if submitted:
     result = predict_student(
         {
             "gender": gender,
@@ -48,6 +55,36 @@ if st.button("Predict", type="primary"):
         },
         bundle,
     )
-    st.metric("Predicted average score", f"{result['predicted_average']:.1f}")
-    st.metric(f"Chance of passing (average >= {PASS_MARK})", f"{result['pass_probability']:.0%}")
-    st.caption(f"Model: {bundle['regressor_name']}")
+    average = result["predicted_average"]
+    chance = result["pass_probability"]
+
+    st.subheader("Prediction")
+    m1, m2 = st.columns(2)
+    with m1.container(border=True):
+        st.metric("Predicted average score", f"{average:.1f} / 100")
+    with m2.container(border=True):
+        st.metric(f"Chance of passing (average ≥ {PASS_MARK})", f"{chance:.0%}")
+
+    st.progress(chance, text=f"Pass likelihood: {chance:.0%}")
+    if chance >= 0.5:
+        st.success("This background is more often linked with passing.")
+    else:
+        st.warning(
+            "This background is less often linked with passing. "
+            "In the data, lunch type and test preparation have the strongest links to score."
+        )
+
+with st.expander("How this works"):
+    st.markdown(
+        f"""
+- The model was trained on 1,000 students. It predicts the average of their math, reading and writing scores.
+- A student passes at an average of {PASS_MARK} or more.
+- The saved model is **{bundle['regressor_name']}**. Background factors explain only about a fifth of the variation in scores, so treat results as rough estimates.
+- Predictions describe patterns across groups. They are not a judgement of any one student.
+"""
+    )
+
+st.caption(
+    "Source code: github.com/Hrishita88/student-performance-prediction · "
+    "Built by Hrishita Babaria"
+)
