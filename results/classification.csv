@@ -1,0 +1,6 @@
+,value
+pass_mark,60.0
+cv_roc_auc,0.748973811339944
+cv_accuracy,0.74625
+test_roc_auc,0.6666666666666667
+test_accuracy,0.675
