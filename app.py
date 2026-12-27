@@ -9,6 +9,39 @@ import streamlit as st
 from data import OPTIONS, PASS_MARK
 from predict import load_model, predict_student
 
+# Warm neutral palette
+PALETTE = ["#E6DCCF", "#BBC4C2", "#B99383", "#806555", "#5F4A42"]
+
+STYLE = """
+<style>
+.stApp { background-color: #D4C8BD; }
+h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; color: #1F1A17; }
+h1 { font-weight: 700; font-size: 2.6rem; }
+label p { color: #6B5A4E; font-weight: 600; }
+.palette { display: flex; justify-content: center; margin: 1rem 0 2.5rem 0; }
+.palette span {
+  width: 90px; height: 90px; border-radius: 50%;
+  margin-left: -18px; box-shadow: 0 6px 18px rgba(60, 40, 30, 0.15);
+}
+.palette span:first-child { margin-left: 0; }
+.subtitle { text-align: center; color: #3D322C; font-size: 1.1rem; margin-top: -0.5rem; }
+.st-key-form_card, .st-key-metric_avg, .st-key-metric_chance {
+  background: #FDFCFB; border-radius: 22px !important; border-color: transparent !important;
+  box-shadow: 0 10px 30px rgba(60, 40, 30, 0.12);
+}
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+  border-radius: 12px; border-color: #CFC6BE; background: #FFFFFF;
+}
+[data-testid="stFormSubmitButton"] button {
+  background: #806555; color: #FFFFFF; border: none; border-radius: 999px;
+  padding: 0.55rem 1.8rem; font-weight: 600;
+  box-shadow: 0 6px 14px rgba(93, 70, 60, 0.3);
+}
+[data-testid="stFormSubmitButton"] button:hover { background: #5F4A42; color: #FFFFFF; }
+[data-testid="stMetricValue"] { font-family: Georgia, 'Times New Roman', serif; color: #3D322C; }
+</style>
+"""
+
 
 @st.cache_resource
 def get_model():
@@ -16,11 +49,16 @@ def get_model():
 
 
 st.set_page_config(page_title="Student Performance Predictor", page_icon="📚", layout="centered")
+st.markdown(STYLE, unsafe_allow_html=True)
 
-st.title("📚 Student Performance Predictor")
-st.caption(
-    "Estimates a student's average exam score and chance of passing "
-    "from their background."
+palette_html = "".join(f'<span style="background:{color}"></span>' for color in PALETTE)
+st.markdown(f'<div class="palette">{palette_html}</div>', unsafe_allow_html=True)
+
+st.markdown("<h1 style='text-align:center'>Student Performance Predictor</h1>", unsafe_allow_html=True)
+st.markdown(
+    "<p class='subtitle'>Estimate a student's average exam score and chance of passing "
+    "from their background.</p>",
+    unsafe_allow_html=True,
 )
 
 try:
@@ -29,8 +67,9 @@ except FileNotFoundError as error:
     st.error(str(error))
     st.stop()
 
-with st.container(border=True):
+with st.container(border=True, key="form_card"):
     st.subheader("Student background")
+    st.caption("Choose the options that describe the student, then predict.")
     with st.form("student_form", border=False):
         col1, col2 = st.columns(2)
         with col1:
@@ -60,9 +99,9 @@ if submitted:
 
     st.subheader("Prediction")
     m1, m2 = st.columns(2)
-    with m1.container(border=True):
+    with m1.container(border=True, key="metric_avg"):
         st.metric("Predicted average score", f"{average:.1f} / 100")
-    with m2.container(border=True):
+    with m2.container(border=True, key="metric_chance"):
         st.metric(f"Chance of passing (average ≥ {PASS_MARK})", f"{chance:.0%}")
 
     st.progress(chance, text=f"Pass likelihood: {chance:.0%}")
