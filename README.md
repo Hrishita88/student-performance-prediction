@@ -4,6 +4,10 @@ By Hrishita Babaria
 
 ![tests](https://github.com/Hrishita88/student-performance-prediction/actions/workflows/tests.yml/badge.svg)
 
+**Live app:** [student-scores-ml.streamlit.app](https://student-scores-ml.streamlit.app)
+
+![Live app](images/app_screenshot.png)
+
 This project looks at how a student's background affects their exam results, using the Kaggle dataset "Students Performance in Exams". It follows the full machine learning process: loading and cleaning the data, exploring it, training and comparing several models, picking the best one, and serving it in a Streamlit app. Models include linear regression, PCA, random forest, gradient boosting and a neural network (ANN). A logistic regression gives the chance of passing.
 
 **Summary:** the models predict a student's average score (math, reading and writing) from gender, race/ethnicity, parental education, lunch type and test preparation. The subject scores are not used as inputs, because the average is made from them.
