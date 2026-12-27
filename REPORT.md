@@ -42,13 +42,14 @@ The groups differ, but they overlap a lot, so these gaps are averages and do not
 ## 3. Method
 1. **Split.** 80% of students for training, 20% for testing (stratified on pass/fail, random seed 42).
 2. **Preprocessing.** One-hot encoding of the five categorical inputs, then standardisation. The encoder ignores unseen categories, so the saved model does not crash on new values.
-3. **Regression models.** Six models, each compared with 5-fold cross validation on the training part:
-   - linear regression
-   - ridge regression (alpha = 1.0)
-   - PCA (keeping 95% of the variance) + ridge regression
-   - random forest (300 trees, minimum 5 students per leaf)
-   - gradient boosting
-   - neural network (ANN): two hidden layers of 32 and 16 units, with early stopping. The target is also standardised for this model.
+3. **Regression models.** Six models plus a simple baseline that always predicts the average. Each one is compared with 5-fold cross validation on the training part:
+    - baseline (always predicts the average)
+    - linear regression
+    - ridge regression (alpha = 1.0)
+    - PCA (keeping 95% of the variance) + ridge regression
+    - random forest (300 trees, minimum 5 students per leaf)
+    - gradient boosting
+    - neural network (ANN): two hidden layers of 32 and 16 units, with early stopping. The target is also standardised for this model.
 4. **Selection.** The model with the lowest cross-validated RMSE is chosen. The test set is only used to check the final choice, not to pick it.
 5. **Classification.** Logistic regression for the chance of passing, evaluated with 5-fold stratified cross validation.
 6. **Key indicators.** Permutation importance on the test set: each input is shuffled 30 times and the drop in test R² is recorded.
@@ -149,6 +150,7 @@ Removing these two inputs lowers R² by about 0.05 and raises error slightly. Th
 | Parental education | largest gap: some college | 42 | -4.32 | 8.4 |
 
 What this shows:
+
 - **Average error is near zero for most groups**, so the model does not systematically over- or under-predict for any large group.
 - **Typical error differs.** For gender, the model is noticeably less accurate for men (MAE 11.4) than for women (8.9), even though the average error is similar.
 - **Small groups are unreliable.** Group A has 16 students and the master's degree group has 3. Their error figures could change completely with other students.

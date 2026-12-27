@@ -18,7 +18,7 @@ This project looks at how a student's background affects their exam results, usi
 1. Loads the CSV, checks the columns, drops rows with missing values and checks that scores are between 0 and 100.
 2. Makes the target: the average of the three scores. A student passes if the average is at least 60.
 3. Splits the data into train (80%) and test (20%).
-4. Compares 6 regression models with 5-fold cross validation, then checks them on the test part.
+4. Compares 6 regression models and a simple baseline with 5-fold cross validation, then checks them on the test part.
 5. Trains a logistic regression for the chance of passing (with ROC AUC and accuracy).
 6. Finds the key indicators with permutation importance: how much the test R² drops when one input is shuffled.
 7. Refits the best model on all the data and saves it as `model.joblib`.
