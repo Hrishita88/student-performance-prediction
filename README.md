@@ -6,7 +6,7 @@ By Hrishita Babaria
 
 **Live app:** [student-scores-ml.streamlit.app](https://student-scores-ml.streamlit.app)
 
-![Live app](images/app_screenshot.png)
+![Live app](images/app_screenshot_cropped.png)
 
 This project looks at how a student's background affects their exam results, using the Kaggle dataset "Students Performance in Exams". It follows the full machine learning process: loading and cleaning the data, exploring it, training and comparing several models, picking the best one, and serving it in a Streamlit app. Models include linear regression, PCA, random forest, gradient boosting and a neural network (ANN). A logistic regression gives the chance of passing.
 
