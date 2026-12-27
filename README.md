@@ -10,7 +10,9 @@ By Hrishita Babaria
 
 This project looks at how a student's background affects their exam results, using the Kaggle dataset "Students Performance in Exams". It follows the full machine learning process: loading and cleaning the data, exploring it, training and comparing several models, picking the best one, and serving it in a Streamlit app. Models include linear regression, PCA, random forest, gradient boosting and a neural network (ANN). A logistic regression gives the chance of passing.
 
-**Summary:** the models predict a student's average score (math, reading and writing) from gender, race/ethnicity, parental education, lunch type and test preparation. The subject scores are not used as inputs, because the average is made from them.
+**Research question:** how much do a student's background factors (gender, race/ethnicity, parental education, lunch type and test preparation) explain their average exam score, and which of them matter most?
+
+**Summary:** the models predict a student's average score (math, reading and writing) from those background factors. The subject scores are not used as inputs, because the average is made from them. The best model explains about 20% of the variation in scores, and it beats a baseline that always predicts the average.
 
 ## What it does
 1. Loads the CSV, checks the columns, drops rows with missing values and checks that scores are between 0 and 100.
@@ -32,8 +34,9 @@ Results on the 1,000-student Kaggle dataset (80/20 train/test split, 5-fold cros
 | Gradient boosting | 13.27 | 0.137 | 0.130 | 12.94 |
 | Neural network (ANN) | 13.29 | 0.135 | 0.151 | 12.78 |
 | Random forest | 13.39 | 0.121 | 0.134 | 12.91 |
+| Baseline (predict the average) | 14.35 | -0.010 | -0.001 | 13.88 |
 
-The three linear models give identical scores, so the best model is simply the first one in the sort order. The more complex models (ANN, random forest, gradient boosting) did not beat the linear models on this data.
+The three linear models give identical scores, so the best model is simply the first one in the sort order. The more complex models (ANN, random forest, gradient boosting) did not beat the linear models on this data. The baseline row shows that the background factors add real predictive value: the best model's test RMSE (12.46) is about 10% lower than the baseline's (13.88).
 
 Pass / fail classifier (logistic regression, pass mark 60): ROC AUC 0.75 in cross validation and 0.67 on the test set. Accuracy 0.75 in cross validation and 0.68 on the test set.
 
@@ -57,7 +60,12 @@ These background factors explain only about a fifth of the variation in average 
 - **Typical error (MAE)** is not equal across groups. Men have an MAE of 11.4 and women 8.9, so the model is less accurate for men, even though its average error is similar.
 - **Small groups** such as group A (16 students) and master's degree (3) give unreliable numbers. A larger test set would be needed for firm conclusions.
 
-Because race/ethnicity and gender are model inputs, these differences matter. A next step is to test the model without those inputs and compare.
+Because race/ethnicity and gender are model inputs, these differences matter. The ablation below tests what happens when they are removed.
+
+## Robustness checks
+- **Tuning with nested cross validation** (`tuning.py`). Settings are chosen in an inner loop, and each score is measured on students the tuning never saw. Ridge regression stays the best model (test R² 0.213 ± 0.047). Gradient boosting reaches 0.209 and random forest 0.172. Tuning does not beat the simple linear model. Gradient boosting picked the shallowest trees in the grid, so a wider range might change its result.
+- **Confidence intervals** (`uncertainty.py`, 1,000 bootstrap resamples of the 200 test students, 95% range). Regression R² is 0.19 (0.08 to 0.27). Mean absolute error is 10.2 points (9.1 to 11.2). Classifier ROC AUC is 0.67 (0.58 to 0.74). The test set is small, so these ranges are wide.
+- **Ablation without gender and race/ethnicity** (`ablation.py`). Test R² drops from 0.19 to 0.15 without these two inputs, and error rises slightly (MAE 10.2 to 10.4). They help a little, but the model does not depend on them.
 
 ## Statistical tests
 `stats_tests.py` checks whether the differences in average score between groups are larger than chance would explain. It uses one-way ANOVA for each factor, a Welch t-test for two-group factors, and a Bonferroni correction for the five tests (threshold 0.01). Full table in `results/group_tests.csv`.
@@ -76,6 +84,9 @@ All five differences are statistically significant, but each factor is small on 
 | File | What it does |
 |---|---|
 | `stats_tests.py` | ANOVA and t-tests for score differences between groups |
+| `tuning.py` | Tuning with nested cross validation |
+| `uncertainty.py` | Bootstrap confidence intervals for the test numbers |
+| `ablation.py` | Model accuracy with and without gender and race/ethnicity |
 | `fairness.py` | Checks the model's errors for each group of students |
 | `data.py` | Loads the CSV, checks it, makes the average score and pass label |
 | `model.py` | Preprocessing and all the models (regressors, classifier) |

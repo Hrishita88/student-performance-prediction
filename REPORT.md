@@ -65,6 +65,9 @@ The groups differ, but they overlap a lot, so these gaps are averages and do not
 | Gradient boosting | 13.27 | 0.137 | 10.59 | 0.130 | 12.94 | 10.37 |
 | Neural network (ANN) | 13.29 | 0.135 | 10.61 | 0.151 | 12.78 | 10.29 |
 | Random forest | 13.39 | 0.121 | 10.72 | 0.134 | 12.91 | 10.43 |
+| Baseline (predict the average) | 14.35 | -0.010 | 11.43 | -0.001 | 13.88 | 11.28 |
+
+The baseline always predicts the overall average. Its test R² is about 0, so the background factors add real predictive value: the chosen model's test RMSE is about 10% lower than the baseline's.
 
 The three linear models give identical numbers. The PCA step keeps 95% of the variance, and the ridge penalty made no measurable difference, so these are effectively the same model on this data. The ANN and the tree models did not beat the linear models, which suggests the relationships in this data are mostly simple and additive.
 
@@ -102,6 +105,38 @@ Lunch type and test preparation carry most of the predictive signal. Lunch type 
 
 All five differences are statistically significant even after the correction. Significance only says the gaps are unlikely to be chance. The effect sizes show they are small: each factor alone explains between 2% and 8% of the variation in scores. The factors overlap (for example, lunch and test preparation are not independent of each other), so their shares cannot simply be added together.
 
+## 4c. Robustness checks
+
+**Tuning with nested cross validation** (`tuning.py`). The outer loop has 5 folds, and each held-out fold is never used for tuning. The inner loop (3 folds) picks the settings from the remaining data. Results:
+
+| Model | Nested R² (mean ± SD) | Nested RMSE (mean ± SD) |
+|---|---|---|
+| Ridge regression | 0.213 ± 0.047 | 12.60 ± 0.51 |
+| Gradient boosting | 0.209 ± 0.049 | 12.64 ± 0.52 |
+| Random forest | 0.172 ± 0.045 | 12.93 ± 0.60 |
+
+Ridge regression picked the penalty 100 in all five folds, which is inside the search range. Gradient boosting picked the shallowest trees (depth 1) in every fold, which is the edge of its range, so a wider search might improve it. Tuning does not beat the simple linear model, which suggests the relationships in this data are mostly linear.
+
+**Bootstrap confidence intervals** (`uncertainty.py`, 1,000 resamples of the 200 test students, 95% range):
+
+| Metric | Estimate | 95% range |
+|---|---|---|
+| Regression R² | 0.194 | 0.084 to 0.272 |
+| Regression MAE (points) | 10.18 | 9.14 to 11.20 |
+| Classifier ROC AUC | 0.667 | 0.582 to 0.739 |
+| Classifier accuracy | 0.675 | 0.610 to 0.735 |
+
+The ranges are wide. A test set of 200 students cannot pin the numbers down tightly, so the single values above should be read as rough.
+
+**Ablation without gender and race/ethnicity** (`ablation.py`):
+
+| Inputs | Test R² | Test RMSE | Test MAE |
+|---|---|---|---|
+| All five inputs | 0.194 | 12.46 | 10.18 |
+| Without gender and race/ethnicity | 0.146 | 12.82 | 10.40 |
+
+Removing these two inputs lowers R² by about 0.05 and raises error slightly. They help a little, but the model does not depend on them. Whether to use them is a fairness decision, not only an accuracy one.
+
 ## 5. Fairness check
 `fairness.py` measures the best regressor's errors for each group, using only the 200 test students (`results/fairness_by_group.csv`).
 
@@ -117,7 +152,7 @@ What this shows:
 - **Average error is near zero for most groups**, so the model does not systematically over- or under-predict for any large group.
 - **Typical error differs.** For gender, the model is noticeably less accurate for men (MAE 11.4) than for women (8.9), even though the average error is similar.
 - **Small groups are unreliable.** Group A has 16 students and the master's degree group has 3. Their error figures could change completely with other students.
-- **Race and gender are model inputs.** A useful next check is to train without them and see whether accuracy changes. That has not been done yet.
+- **Race and gender are model inputs.** Section 4c tests what happens when they are removed.
 
 The pass rates in the table use the predicted average against the pass mark, not the classifier. They run higher than the real rates, so the classifier is the better tool for pass predictions.
 
